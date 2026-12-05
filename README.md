@@ -126,15 +126,16 @@ pip install dbt-postgres  # or dbt-snowflake / dbt-databricks
 
 # 4. Run the dbt project against the local Postgres target
 cd dbt_project
-cp profiles.yml.example profiles.yml   # dbt reads profiles.yml from the current directory before ~/.dbt
-dbt deps
-dbt seed --target postgres_local
-dbt run --target postgres_local
-dbt snapshot --target postgres_local   # tests/assert_no_overlapping_snapshot_periods.sql reads the snapshot
-dbt test --target postgres_local
+mkdir -p ~/.dbt/brc-demo
+cp -n profiles.yml.example ~/.dbt/brc-demo/profiles.yml   # separate dir: leaves ~/.dbt/profiles.yml untouched
+dbt deps --profiles-dir ~/.dbt/brc-demo
+dbt seed --target postgres_local --profiles-dir ~/.dbt/brc-demo
+dbt run --target postgres_local --profiles-dir ~/.dbt/brc-demo
+dbt snapshot --target postgres_local --profiles-dir ~/.dbt/brc-demo   # tests/assert_no_overlapping_snapshot_periods.sql reads the snapshot
+dbt test --target postgres_local --profiles-dir ~/.dbt/brc-demo
 ```
 
-The profile's default target is `snowflake`, which needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PASSWORD`; the `databricks` target needs `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. To run on either, install its adapter, set those variables and pass `--target snowflake` or `--target databricks`. Adminer (http://localhost:8080) logs in with System `PostgreSQL`, Server `postgres`, user `dbt_user`, password `dbt_password`, database `barclays_migration`. Compose publishes both ports on all interfaces, so only run the stack on a trusted machine or network.
+The profile's default target is `snowflake`, which needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PASSWORD`; the `databricks` target needs `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. To run on either, install its adapter, set those variables and pass `--target snowflake` or `--target databricks` (with `--profiles-dir ~/.dbt/brc-demo`, or your own profile). Adminer (http://localhost:8080) logs in with System `PostgreSQL`, Server `postgres`, user `dbt_user`, password `dbt_password`, database `barclays_migration`. Compose publishes both ports on all interfaces, so only run the stack on a trusted machine or network.
 
 ---
 
