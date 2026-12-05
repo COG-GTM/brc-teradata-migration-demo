@@ -80,7 +80,7 @@ The demo covers five core banking domains that are representative of a Tier-1 UK
 ## Repository Structure
 
 ```
-barclays-teradata-migration-demo/
+brc-teradata-migration-demo/
 ├── README.md                          # This file
 ├── teradata/                          # Original Teradata artefacts
 │   ├── ddl/                           # Database & table definitions
@@ -109,25 +109,34 @@ barclays-teradata-migration-demo/
 
 ## Quick Start
 
+Prerequisites: Git, Docker with Compose, and Python 3.9+ with `venv` (on Debian/Ubuntu: `sudo apt-get install python3-venv`).
+
 ```bash
 # 1. Clone
-git clone https://github.com/COG-GTM/barclays-teradata-migration-demo.git
-cd barclays-teradata-migration-demo
+git clone https://github.com/COG-GTM/brc-teradata-migration-demo.git
+cd brc-teradata-migration-demo
 
 # 2. Start local Postgres (for dbt development / testing)
-docker-compose up -d
+docker compose up -d   # or docker-compose up -d; Postgres on :5432, Adminer UI on :8080
 
-# 3. Install dbt
+# 3. Install dbt in a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 pip install dbt-postgres  # or dbt-snowflake / dbt-databricks
 
-# 4. Run the dbt project
+# 4. Run the dbt project against the local Postgres target
 cd dbt_project
-cp profiles.yml.example ~/.dbt/profiles.yml   # edit connection details
+mkdir -p ~/.dbt
+cp profiles.yml.example ~/.dbt/profiles.yml
+export DBT_TARGET=postgres_local
 dbt deps
-dbt seed
-dbt run
-dbt test
+dbt seed --target $DBT_TARGET
+dbt run --target $DBT_TARGET
+dbt snapshot --target $DBT_TARGET   # tests/assert_no_overlapping_snapshot_periods.sql reads the snapshot
+dbt test --target $DBT_TARGET
 ```
+
+The profile's default target is `snowflake`, which needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PASSWORD`; the `databricks` target needs `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. To run on either, install its adapter, set those variables and pass `--target snowflake` or `--target databricks`. Adminer (http://localhost:8080) logs in with System `PostgreSQL`, Server `postgres`, user `dbt_user`, password `dbt_password`, database `barclays_migration`.
 
 ---
 
