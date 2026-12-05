@@ -126,8 +126,7 @@ pip install dbt-postgres  # or dbt-snowflake / dbt-databricks
 
 # 4. Run the dbt project against the local Postgres target
 cd dbt_project
-mkdir -p ~/.dbt
-[ -e ~/.dbt/profiles.yml ] || cp profiles.yml.example ~/.dbt/profiles.yml   # if you already have one, add the barclays_migration profile to it
+cp profiles.yml.example profiles.yml   # dbt reads profiles.yml from the current directory before ~/.dbt
 dbt deps
 dbt seed --target postgres_local
 dbt run --target postgres_local
