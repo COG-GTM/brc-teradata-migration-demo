@@ -120,23 +120,22 @@ cd brc-teradata-migration-demo
 docker compose up -d   # or docker-compose up -d; Postgres on :5432, Adminer UI on :8080
 
 # 3. Install dbt in a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv ~/.venvs/brc-dbt
+source ~/.venvs/brc-dbt/bin/activate
 pip install dbt-postgres  # or dbt-snowflake / dbt-databricks
 
 # 4. Run the dbt project against the local Postgres target
 cd dbt_project
 mkdir -p ~/.dbt
-cp profiles.yml.example ~/.dbt/profiles.yml
-export DBT_TARGET=postgres_local
+[ -e ~/.dbt/profiles.yml ] || cp profiles.yml.example ~/.dbt/profiles.yml   # if you already have one, add the barclays_migration profile to it
 dbt deps
-dbt seed --target $DBT_TARGET
-dbt run --target $DBT_TARGET
-dbt snapshot --target $DBT_TARGET   # tests/assert_no_overlapping_snapshot_periods.sql reads the snapshot
-dbt test --target $DBT_TARGET
+dbt seed --target postgres_local
+dbt run --target postgres_local
+dbt snapshot --target postgres_local   # tests/assert_no_overlapping_snapshot_periods.sql reads the snapshot
+dbt test --target postgres_local
 ```
 
-The profile's default target is `snowflake`, which needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PASSWORD`; the `databricks` target needs `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. To run on either, install its adapter, set those variables and pass `--target snowflake` or `--target databricks`. Adminer (http://localhost:8080) logs in with System `PostgreSQL`, Server `postgres`, user `dbt_user`, password `dbt_password`, database `barclays_migration`.
+The profile's default target is `snowflake`, which needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PASSWORD`; the `databricks` target needs `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. To run on either, install its adapter, set those variables and pass `--target snowflake` or `--target databricks`. Adminer (http://localhost:8080) logs in with System `PostgreSQL`, Server `postgres`, user `dbt_user`, password `dbt_password`, database `barclays_migration`. Compose publishes both ports on all interfaces, so only run the stack on a trusted machine or network.
 
 ---
 
